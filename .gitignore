@@ -1,0 +1,15 @@
+node_modules/
+.wrangler/
+dist/
+.dev.vars
+*.log
+# 빌드 때 만들어지는 파일(Cloudflare가 npm run build 로 다시 만듭니다)
+src/generated/
+public/js/
+public/*.html
+public/play/
+public/submit/
+public/community/
+public/manifest.webmanifest
+public/sw.js
+public/0e44617c0e41b4c9947475bb1e59c662.txt

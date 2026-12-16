@@ -1,0 +1,44 @@
+# 요즘랭킹 — Cloudflare Workers 설정
+# 처음 배포할 때 D1 데이터베이스(yojeumranking)가 자동으로 만들어집니다. database_id 는 비워 두세요.
+
+name = "yojeumranking"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+# 대시보드에서 넣은 값을 배포할 때 지우지 않도록
+keep_vars = true
+
+# 화면 파일(public 폴더). 순위·항목·홈 페이지는 정적 파일이 없어서 서버가 그때그때 만들어 보냅니다.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+
+# 순위, 투표, 회원, 커뮤니티, 제보, 랭킹몰, 광고, 방문 통계
+[[d1_databases]]
+binding = "DB"
+database_name = "yojeumranking"
+
+# 하루 세 번 순위 갱신 + 새벽 정리 (모두 UTC 기준)
+#   22:00 UTC = 07:00 한국 아침판
+#   09:00 UTC = 18:00 한국 저녁판
+#   14:00 UTC = 23:00 한국 밤판
+#   18:00 UTC = 03:00 한국 새벽 집계·정리
+[triggers]
+crons = ["0 22 * * *", "0 9 * * *", "0 14 * * *", "0 18 * * *"]
+
+# ── 대시보드(Settings → Variables and Secrets)에 Secret 으로 넣는 값 ── 저장소에는 절대 적지 마세요.
+#   ADMIN_KEY             관리 화면 비밀번호 (꼭 넣기)
+#   BOT_KEY               Claude 점검 작업이 검토 대기함에 제안을 올릴 때 쓰는 키 (게시 권한 없음)
+#   GOOGLE_CLIENT_ID      구글 로그인을 쓸 때
+#   GOOGLE_CLIENT_SECRET
+#   KAKAO_REST_KEY        카카오 로그인을 쓸 때 (REST API 키)
+#   KAKAO_CLIENT_SECRET   카카오 콘솔에서 클라이언트 시크릿이 켜져 있으면 함께
+#   NAVER_CLIENT_ID       네이버 데이터랩 검색어 트렌드 API (검색 관심 자동 수집)
+#   NAVER_CLIENT_SECRET
+#   RESEND_API_KEY        메일(가입 확인·제보 확인·결과 안내) 보낼 때
+#   MAIL_FROM             보내는 주소. 예: 요즘랭킹 <no-reply@내도메인>
+#   TURNSTILE_SITE_KEY    제보·가입 사람 확인(선택)
+#   TURNSTILE_SECRET
+
+[observability]
+enabled = true

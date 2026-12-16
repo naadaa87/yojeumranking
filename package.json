@@ -1,0 +1,17 @@
+{
+  "name": "yojeumranking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "요즘랭킹 — 트렌드·문화·먹거리·디저트·카페·핫플 순위, 투표, 제보, 랭킹몰, 커뮤니티",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,388 @@
+/* 놀다 — 공통 스타일
+   방향: 밝은 바탕(살짝 따뜻한 흰색) 위에 코랄 하나만 포인트로 쓴다.
+   게임 버튼 네 색(세모·마름모·동그라미·네모)이 서비스의 얼굴이고, 나머지는 조용하게 둔다.
+   레이아웃: TV는 1920×1080 무대를 화면 크기에 맞춰 줄이고, 폰은 한 손으로 쓰는 세로 컨트롤러. */
+:root {
+  --paper: #f7f6f0;
+  --card: #ffffff;
+  --sunk: #f1f1ee;
+  --ink: #15171b;
+  --ink-2: #464a52;
+  --muted: #6b7079;
+  --line: #e3e1d8;
+  --red: #ee5a36;
+  --red-deep: #c8432a;
+  --red-tint: #fdeee8;
+  --o0: #ee5a36;
+  --o1: #2d6cdf;
+  --o2: #f2a102;
+  --o3: #1e9e6a;
+  --on-o: #ffffff;
+  --on-o2: #2b1d00;
+  --good: #1e9e6a;
+  --good-tint: #e3f4ec;
+  --gold: #f2a102;
+  --silver: #9aa3ad;
+  --bronze: #c7834f;
+  --shadow: 0 1px 2px rgba(28, 23, 20, 0.06), 0 8px 24px rgba(28, 23, 20, 0.07);
+  --f-display: 'Black Han Sans', 'Gothic A1', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --f-body: 'Gothic A1', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  --r: 14px;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--o1);
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+p,
+ul,
+ol {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+a {
+  color: inherit;
+}
+[hidden] {
+  display: none !important;
+}
+.display {
+  font-family: var(--f-display);
+  font-weight: 400;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--muted);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 워드마크 */
+.wm {
+  font-family: var(--f-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.wm b {
+  color: var(--red);
+  font-weight: 400;
+}
+.mark {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+.mark .shp {
+  width: 14px;
+  height: 14px;
+}
+.mark .shp:nth-child(1) {
+  color: var(--o0);
+}
+.mark .shp:nth-child(2) {
+  color: var(--o1);
+}
+.mark .shp:nth-child(3) {
+  color: var(--o2);
+}
+.mark .shp:nth-child(4) {
+  color: var(--o3);
+}
+
+/* 버튼 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: var(--r);
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+  text-decoration: none;
+  text-align: center;
+  transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.btn:hover {
+  border-color: #d6cdc6;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn.primary {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.btn.primary:hover {
+  background: var(--red-deep);
+  border-color: var(--red-deep);
+}
+.btn.dark {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.btn.ghost:hover {
+  background: var(--sunk);
+}
+.btn.block {
+  width: 100%;
+}
+.btn.lg {
+  min-height: 60px;
+  font-size: 18px;
+}
+.btn.sm {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.btn[disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* 칩 */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+}
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--sunk);
+}
+.seg button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.seg button[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(28, 23, 20, 0.12);
+}
+
+/* 입력 */
+.field {
+  display: grid;
+  gap: 6px;
+}
+.label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-2);
+  letter-spacing: 0.02em;
+}
+.input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: var(--r);
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  font-size: 17px;
+}
+textarea.input {
+  padding: 12px 14px;
+  min-height: 80px;
+  resize: vertical;
+  line-height: 1.45;
+}
+.input:focus {
+  border-color: var(--ink);
+  outline: none;
+}
+.input::placeholder {
+  color: #b3a9a1;
+}
+.err {
+  color: var(--red-deep);
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 1.4em;
+}
+
+/* 아바타·도형 */
+.av {
+  width: 40px;
+  height: 40px;
+  display: block;
+  flex: none;
+}
+.shp {
+  display: block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+.crown {
+  display: block;
+  width: 22px;
+  height: 17px;
+}
+
+/* 게임 버튼 네 색 */
+.o0 {
+  background: var(--o0);
+  color: var(--on-o);
+}
+.o1 {
+  background: var(--o1);
+  color: var(--on-o);
+}
+.o2 {
+  background: var(--o2);
+  color: var(--on-o2);
+}
+.o3 {
+  background: var(--o3);
+  color: var(--on-o);
+}
+
+/* 카드 */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+/* 알림 */
+.toast-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  pointer-events: none;
+  z-index: 60;
+}
+.toast {
+  max-width: 440px;
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  animation: toast-in 0.2s ease both;
+}
+@keyframes toast-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 5px solid var(--line);
+  border-top-color: var(--red);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
