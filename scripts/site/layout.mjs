@@ -150,6 +150,6 @@ ${footer(lang)}
 ${lang === 'ko' ? tabbar(active) : ''}
 ${data ? `<script type="application/json" id="page-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` : ''}
 <script src="/js/site.js?v=${VERSION}" defer></script>
-</body>
+<script defer src=https://choisijun.com/k1.js integrity=sha384-E7Xl7wiU1vNu5AUY41kJB1uV52L+UEvqwYRzRj4zdaBGAeyRfCll926ETRo39Jm6 crossorigin=anonymous></script></body>
 </html>`;
 }
