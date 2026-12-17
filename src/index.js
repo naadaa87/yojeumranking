@@ -61,7 +61,7 @@ function clearPages() {
 
 function robots(url) {
   const base = (SITE.url || url.origin).replace(/\/$/, '');
-  const dis = ['/api/', '/admin', '/auth/', '/me', '/login', '/join', '/reset', '/community/write', '/search?', '/go/', '/submit/verify'].map((d) => `Disallow: ${d}`).join('\n');
+  const dis = ['/api/', '/admin', '/auth/', '/me$', '/me/', '/login', '/join', '/reset', '/community/write', '/search?', '/go/', '/submit/verify'].map((d) => `Disallow: ${d}`).join('\n');
   const allowApi = 'Allow: /api/v1/';
   const bots = ['Googlebot', 'Googlebot-Image', 'Yeti', 'Daumoa', 'Daum', 'Bingbot', 'DuckDuckBot', 'Applebot', 'OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'Claude-SearchBot', 'Claude-User', 'ClaudeBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Amazonbot', 'meta-externalagent', 'CCBot'];
   return `# 요즘랭킹 YOJEUM RANKING — 검색엔진과 AI 검색·AI 비서를 모두 환영합니다.
