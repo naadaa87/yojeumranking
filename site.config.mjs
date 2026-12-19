@@ -6,7 +6,7 @@ export const SITE = {
   description:
     '요즘랭킹은 트렌드·밈, 문화·콘텐츠, 먹거리, 디저트, 카페, 핫플·팝업의 순위를 검색 관심과 이용자 투표로 매겨 하루 세 번(아침·저녁·밤) 갱신하는 랭킹 플랫폼이에요. 순위표에는 광고를 넣지 않고, 산정 방식과 갱신 시각을 공개해요.',
   // 정식 도메인을 연결하면 적어 주세요. 예: 'https://yojeumranking.com'
-  url: 'https://yojeumranking.naadaa87.workers.dev',
+  url: 'https://currentranking.today',
   email: 'spaceblank0100@gmail.com',
   // 운영자 정보(푸터·약관·개인정보 처리방침에 표시)
   operator: {

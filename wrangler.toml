@@ -12,6 +12,8 @@ keep_vars = true
 directory = "./public"
 binding = "ASSETS"
 html_handling = "auto-trailing-slash"
+# 페이지 요청은 Worker가 먼저 받아 www·workers.dev 주소를 대표 주소로 옮긴다(css·js·img 는 바로 전달)
+run_worker_first = ["/*", "!/css/*", "!/js/*", "!/img/*", "!/favicon.ico", "!/sw.js", "!/manifest.webmanifest"]
 
 # 순위, 투표, 회원, 커뮤니티, 제보, 랭킹몰, 광고, 방문 통계
 [[d1_databases]]

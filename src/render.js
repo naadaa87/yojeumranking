@@ -3,6 +3,7 @@ import { SITE } from '../site.config.mjs';
 import { sitePage, esc, icon, BASE } from '../scripts/site/layout.mjs';
 import { LANGS, FOREIGN, altOf } from '../content/i18n-core.mjs';
 import { ATTRIBUTION } from '../content/rankings.mjs';
+import { ARTICLES } from '../content/articles.mjs';
 import { data, board, CATS, catById, EDITIONS, EDITION_EN, family, roundHistory, liveRankings } from './rank.js';
 import { mallList } from './ops.js';
 import { kstDay, kstHour, getSettings } from './members/db.js';
@@ -85,6 +86,29 @@ const faqLd = (faq) => (faq && faq.length ? { '@context': 'https://schema.org', 
 const faqHtml = (faq, lang = 'ko') => (faq && faq.length ? `<section class="faq"><h2>${S[lang].faq}</h2>${faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : '');
 const ORG = { '@type': 'Organization', name: '요즘랭킹 (주식회사 블랭크)', url: BASE || undefined, email: SITE.email };
 
+// ── 키워드(태그) 모음과 관련 읽을거리
+export async function tagIndex(env) {
+  const d = await data(env);
+  const live = new Set(d.rankings.filter((r) => r.status === 'live').flatMap((r) => r.items));
+  const m = new Map();
+  for (const it of d.items.values()) {
+    if (it.status !== 'live' || !live.has(it.slug)) continue;
+    for (const t of it.tags) {
+      if (!m.has(t)) m.set(t, []);
+      m.get(t).push(it);
+    }
+  }
+  return new Map([...m.entries()].filter(([, v]) => v.length >= 3).sort((a, b) => b[1].length - a[1].length));
+}
+export const tagPath = (t) => `/tag/${encodeURIComponent(t)}`;
+const relArticles = (rankSlugs, itemSlug) => ARTICLES.filter((a) => a.ranks.some((r) => rankSlugs.includes(r)) || (itemSlug && a.sections.some((x) => (x.items || []).includes(itemSlug)))).slice(0, 4);
+const artCards = (list) => (list.length ? `<section class="sec"><h2>${icon('pen')} 함께 읽을거리</h2><div class="art-grid">${list.map((a) => `<a class="art-card" href="/read/${a.slug}"><b>${esc(a.title)}</b><span>${esc(a.desc)}</span></a>`).join('')}</div></section>` : '');
+async function tagChips(env, tags, title = '관련 키워드') {
+  const ti = await tagIndex(env);
+  const ok = tags.filter((t) => ti.has(t));
+  return ok.length ? `<section class="sec"><h2>${icon('search')} ${title}</h2><div class="chips">${ok.map((t) => `<a class="chip" href="${tagPath(t)}">#${esc(t)}</a>`).join('')}</div></section>` : '';
+}
+
 // 광고 자리(내용은 화면에서 불러옴, 광고가 없으면 접힘)
 const adSlot = (id, cat = '') => `<div class="ad-slot" data-ad="${id}"${cat ? ` data-cat="${cat}"` : ''} hidden></div>`;
 async function famCards(env, ids, lang) {
@@ -125,7 +149,8 @@ ${rowsHtml(b, r, lang, { limit: 5, vote: false })}
 ${st.note ? `<p class="ed-note">${icon('pen')} <b>편집부 한 줄</b> ${esc(st.note)}</p>` : ''}
 <nav class="cat-row" aria-label="분야">${CATS.map((c) => `<a class="cat-chip c-${c.id}" href="/rank/${c.id}">${c.emoji} ${esc(c.name)}</a>`).join('')}</nav>
 </div></section>
-<div class="wrap">${adSlot('A-01')}</div>
+<div class="wrap">${adSlot('A-01')}
+<div class="answer today-sum"><b>오늘의 요즘, 한 줄 요약</b><p>${esc(todayLine(boards))} <a href="/today">분야별 1위 전체 보기 →</a></p></div></div>
 <section class="wrap sec"><div class="sec-h"><h2>${icon('flame')} ${hotPool.length >= 4 ? '지금 오르는 것' : '분야별 1위'}</h2><a href="/rank">전체 순위 →</a></div>
 <div class="hot-row">${hot.map(({ r, x }) => `<a class="hot-chip" href="${itemPath(x.item.slug)}"><span class="hc-cat">${catById[r.cat].emoji} ${esc(r.title)}</span><b>${x.r}위 ${esc(x.item.name)}</b>${x.st && x.st !== 'same' ? stBadge(x, 'ko') : ''}</a>`).join('')}</div></section>
 <section class="wrap sec"><div class="sec-h"><h2>${icon('score')} 오늘의 순위</h2><span class="muted">${esc(edLabel(latest))}</span></div>
@@ -138,6 +163,8 @@ ${st.note ? `<p class="ed-note">${icon('pen')} <b>편집부 한 줄</b> ${esc(st
 <div class="play-row">
 ${[['/play/predict', 'crown', '다음 주 1위 맞히기', '맞히면 선구안 +50점'], ['/play/worldcup', 'score', '유행 월드컵', '둘 중 하나, 끝까지 고르기'], ['/play/test', 'sliders', '유행 민감도 테스트', '나는 선발대일까 스테디일까'], ['/play/myrank', 'order', '내 순위 만들기', '내 맘대로 줄 세우고 공유'], ['/play/quiz', 'chat', '유행어 퀴즈', '요즘 말, 뜻 알고 쓰나요'], ['/play/bingo', 'grid', '12월 유행 빙고', '해 본 것만 칸 채우기']].map(([h, ic, t, d]) => `<a class="play-card" href="${h}">${icon(ic)}<b>${t}</b><span>${d}</span></a>`).join('')}
 </div></section>
+<section class="wrap sec"><div class="sec-h"><h2>${icon('pen')} 읽을거리</h2><a href="/read">전체 →</a></div><div class="art-grid">${ARTICLES.slice(0, 6).map((a) => `<a class="art-card" href="/read/${a.slug}"><span class="cat-chip c-${a.cat}">${catById[a.cat].emoji} ${esc(catById[a.cat].short)}</span><b>${esc(a.title)}</b><span>${esc(a.desc)}</span></a>`).join('')}</div></section>
+<section class="wrap sec"><div class="sec-h"><h2>${icon('search')} 많이 찾는 키워드</h2><a href="/words">유행어 사전 →</a></div><div class="chips">${[...(await tagIndex(env)).keys()].slice(0, 24).map((t) => `<a class="chip" href="${tagPath(t)}">#${esc(t)}</a>`).join('')}</div></section>
 ${await famStrip(env)}
 <section class="wrap sec narrowish">${faqHtml(faq)}
 <p class="muted small">순위 데이터는 출처(요즘랭킹)와 기준 시각을 밝히면 자유롭게 인용할 수 있어요. <a href="/data">데이터 이용 안내</a> · <a href="/developers">개발자·AI 안내</a> · <a href="/index.md">이 페이지 마크다운</a></p></section>`;
@@ -147,8 +174,82 @@ ${await famStrip(env)}
     { '@context': 'https://schema.org', '@type': 'ItemList', name: '요즘랭킹 오늘의 순위', itemListElement: live.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.title, url: `${BASE}${rankPath(r)}` })) },
     faqLd(faq),
   ];
-  return sitePage({ path: '/', title: '요즘랭킹 — 요즘 뜨는 밈·디저트·카페·핫플 순위', desc: SITE.description, body, active: 'home', app: 'home', jsonld, md: '/index.md', data: { edition: latest ? { day: latest.day, ed: latest.edition } : null } });
+  return sitePage({ path: '/', keywords: '요즘 유행, 요즘 뜨는, 요즘 유행하는 것, 트렌드 순위, 유행 디저트, 요즘 밈, 팝업스토어, 카페 신메뉴, 편의점 신상, 랭킹', title: '요즘랭킹 — 요즘 뜨는 밈·디저트·카페·핫플 순위', desc: SITE.description, body, active: 'home', app: 'home', jsonld, md: '/index.md', data: { edition: latest ? { day: latest.day, ed: latest.edition } : null } });
 }
+function todayLine(boards) {
+  const pick = {};
+  for (const { r, b } of boards) if (r.kind !== 'forecast' && !pick[r.cat] && b.rows[0]) pick[r.cat] = { r, x: b.rows[0], b };
+  const any = Object.values(pick)[0];
+  const parts = CATS.filter((c) => pick[c.id]).map((c) => `${c.short} ${pick[c.id].x.item.name}`);
+  return `${any ? edLabel(any.b) : ''} 기준 분야별 1위는 ${parts.join(', ')}이에요.`;
+}
+
+// ── 오늘의 요즘(분야별 1위 한눈에) — "요즘 유행하는 것" 같은 질문에 바로 답하는 페이지
+export async function todayPage(env) {
+  const live = await liveRankings(env);
+  const boards = [];
+  for (const r of live) boards.push({ r, b: await board(env, r) });
+  const latest = boards.reduce((a, x) => (x.b.at > (a ? a.at : 0) ? x.b : a), null);
+  const edl = edLabel(latest);
+  const items = [['/', '홈'], ['/today', '오늘의 요즘']];
+  const faq = [
+    { q: '요즘 유행하는 게 뭐예요?', a: `${todayLine(boards)} 순위는 하루 세 번(07·18·23시) 다시 계산해요.` },
+    ...boards.filter(({ r }) => r.kind !== 'forecast').slice(0, 8).map(({ r, b }) => ({ q: `${r.title} 1위는?`, a: `${edl} 기준 1위는 ${b.rows[0] ? b.rows[0].item.name : '-'}${b.rows[1] ? `, 2위는 ${b.rows[1].item.name}` : ''}${b.rows[2] ? `, 3위는 ${b.rows[2].item.name}` : ''}예요.` })),
+  ];
+  const body = `<div class="wrap mid">${crumbs(items)}<header class="page-h"><h1>오늘의 요즘 — 지금 뜨는 것 한눈에</h1><p class="ed-badge">${icon('refresh')} <b>${esc(edl)}</b> 기준 · 다음 갱신 ${nextEdition()}</p></header>
+<div class="answer"><b>짧게 답하면</b><p>${esc(todayLine(boards))}</p></div>
+${CATS.map((c) => {
+    const rs = boards.filter(({ r }) => r.cat === c.id && r.kind !== 'forecast');
+    if (!rs.length) return '';
+    return `<section class="sec"><h2>${c.emoji} ${esc(c.name)}</h2>${rs.map(({ r, b }) => `<article class="rk-card wide"><header><h3><a href="${rankPath(r)}">${esc(r.title)}</a></h3></header>${rowsHtml(b, r, 'ko', { limit: 3, vote: false })}<a class="more" href="${rankPath(r)}">전체 순위와 투표 →</a></article>`).join('')}</section>`;
+  }).join('')}
+${faqHtml(faq)}
+<p class="muted small cite">인용할 때는 “요즘랭킹, ${esc(edl)} 기준”처럼 적어 주세요. <a href="/today.md">마크다운</a> · <a href="/api/v1/rankings">JSON</a></p></div>`;
+  const mm = latest ? `${Number(latest.day.slice(5, 7))}월 ${Number(latest.day.slice(8))}일` : '';
+  return sitePage({ path: '/today', title: `요즘 유행하는 것 총정리 — ${mm} 오늘의 1위`, desc: `${todayLine(boards)} 밈·문화·먹거리·디저트·카페·핫플 분야별 1~3위를 하루 세 번 갱신해요.`.slice(0, 160), keywords: '요즘 유행, 요즘 유행하는 것, 요즘 뜨는 것, 요즘 핫한 것, 오늘 트렌드, 요즘 인기', body, active: 'rank', app: 'today', md: '/today.md', jsonld: [crumbLd(items), faqLd(faq), { '@context': 'https://schema.org', '@type': 'ItemList', name: '오늘의 분야별 1위', dateModified: latest ? new Date(latest.at).toISOString() : undefined, itemListElement: boards.filter(({ r, b }) => r.kind !== 'forecast' && b.rows[0]).map(({ r, b }, i) => ({ '@type': 'ListItem', position: i + 1, name: `${r.title} 1위 ${b.rows[0].item.name}`, url: `${BASE}${itemPath(b.rows[0].item.slug)}` })) }] });
+}
+export async function todayMd(env) {
+  const live = await liveRankings(env);
+  const out = [];
+  for (const r of live) {
+    if (r.kind === 'forecast') continue;
+    const b = await board(env, r);
+    out.push(`- **${r.title}** (${edLabel(b)}): ${b.rows.slice(0, 3).map((x) => `${x.r}위 ${x.item.name}`).join(', ')} — ${BASE}${rankPath(r)}`);
+  }
+  return `# 오늘의 요즘 — 분야별 1~3위\n\n${out.join('\n')}\n\n---\n${ATTRIBUTION}\n`;
+}
+
+// ── 키워드 페이지(#편의점, #성수, #떡 …) — 항목 3개 이상인 키워드만 만든다
+export async function tagPage(env, tag) {
+  const ti = await tagIndex(env);
+  const list = ti.get(tag);
+  if (!list) return null;
+  const d = await data(env);
+  const live = d.rankings.filter((r) => r.status === 'live');
+  const rows = [];
+  for (const it of list) {
+    const r = live.find((x) => x.items.includes(it.slug));
+    let pos = null;
+    if (r) {
+      const b = await board(env, r);
+      const x = b.rows.find((y) => y.item.slug === it.slug);
+      if (x) pos = { r, x };
+    }
+    rows.push({ it, pos });
+  }
+  rows.sort((a, b) => (b.pos && b.pos.x.sc != null ? b.pos.x.sc : 0) - (a.pos && a.pos.x.sc != null ? a.pos.x.sc : 0));
+  const path = tagPath(tag);
+  const items = [['/', '홈'], ['/rank', '전체 순위'], [path, `#${tag}`]];
+  const arts = ARTICLES.filter((a) => a.keywords.some((k) => k.includes(tag)) || a.sections.some((x) => (x.items || []).some((s) => list.some((it) => it.slug === s)))).slice(0, 4);
+  const others = [...ti.keys()].filter((t) => t !== tag).slice(0, 20);
+  const body = `<div class="wrap mid">${crumbs(items)}<header class="page-h"><h1>#${esc(tag)} — 요즘 뜨는 ${list.length}가지</h1><p class="lead">요즘랭킹 순위에 오른 항목 가운데 ‘${esc(tag)}’ 키워드가 붙은 것만 모았어요. 요즘지수가 높은 순서예요.</p></header>
+<div class="answer"><b>짧게 답하면</b><p>요즘 ‘${esc(tag)}’ 하면 ${rows.slice(0, 3).map((x) => x.it.name).join(', ')}이(가) 가장 관심을 받고 있어요.</p></div>
+<ul class="pos-list tag-list">${rows.map(({ it, pos }) => `<li><a href="${itemPath(it.slug)}"><span class="cat-chip c-${it.cat}">${catById[it.cat].emoji}</span><span><b>${esc(it.name)}</b><small>${esc(it.line)}${pos ? ` · ${esc(pos.r.title)} ${pos.x.r}위` : ''}</small></span>${pos && pos.x.sc != null ? `<em class="sc">${pos.x.sc.toFixed(1)}</em>` : ''}</a></li>`).join('')}</ul>
+${artCards(arts)}
+<section class="sec"><h2>다른 키워드</h2><div class="chips">${others.map((t) => `<a class="chip" href="${tagPath(t)}">#${esc(t)}</a>`).join('')}</div></section></div>`;
+  return sitePage({ path, title: `${tag} 순위 — 요즘 뜨는 ${tag} ${list.length}가지`, desc: `요즘 ‘${tag}’ 관련해 뜨는 것: ${rows.slice(0, 5).map((x) => x.it.name).join(', ')}. 검색 관심과 투표로 매긴 요즘랭킹 순위를 하루 세 번 갱신해요.`.slice(0, 160), keywords: [tag, `${tag} 순위`, `요즘 ${tag}`, `${tag} 추천`, ...rows.slice(0, 5).map((x) => x.it.name)].join(', '), body, active: 'rank', app: 'tag', jsonld: [crumbLd(items), { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `#${tag}`, url: `${BASE}${path}`, mainEntity: { '@type': 'ItemList', itemListElement: rows.map(({ it }, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, url: `${BASE}${itemPath(it.slug)}` })) } }] });
+}
+
 async function famStrip(env) {
   const fam = await family(env);
   if (!fam.length) return '';
@@ -239,6 +340,8 @@ ${lang === 'ko' ? adSlot('A-03', r.cat) : ''}
 ${await famCards(env, r.fam, lang)}
 ${hist.length > 1 ? `<section class="sec"><h2>최근 판 1~3위</h2><ol class="hist">${hist.map((h) => `<li><span>${esc(edLabel(h))}</span>${(h.rows || []).slice(0, 3).map((x) => `<b>${x.r}. ${esc((d.items.get(x.s) || {}).name || x.s)}</b>`).join('')}</li>`).join('')}</ol></section>` : ''}
 ${faqHtml(faq, lang)}
+${lang === 'ko' ? artCards(relArticles([r.slug])) : ''}
+${lang === 'ko' ? await tagChips(env, [...new Set(b.rows.flatMap((x) => x.item.tags))].slice(0, 14), '이 순위의 키워드') : ''}
 ${related.length ? `<section class="sec"><h2>${s.related}</h2><div class="chips">${related.map((x) => `<a class="chip" href="${rankPath(x, lang)}">${esc(rTitle(x, lang))}</a>`).join('')}</div></section>` : ''}
 <p class="muted small cite">${lang === 'ko' ? `인용하실 때는 “요즘랭킹, ${esc(edl)} 기준”처럼 출처와 기준 시각을 함께 적어 주세요. <a href="${path}.md">마크다운</a> · <a href="/api/v1/rankings/${r.slug}">JSON</a> · <a href="/data">데이터 이용 안내</a>` : `Source: YOJEUM RANKING (${esc(edl)}). <a href="/api/v1/rankings/${r.slug}">JSON</a>`}</p>
 </div>`;
@@ -250,7 +353,8 @@ ${related.length ? `<section class="sec"><h2>${s.related}</h2><div class="chips"
     faqLd(faq),
   ];
   const desc = lang === 'ko' ? `${answer} ${r.intro}`.slice(0, 155) : answer;
-  return sitePage({ path, title: lang === 'ko' ? `${title} (${b.day.slice(5).replace('-', '월 ')}일 ${EDITIONS[b.edition] || ''})` : title, desc, body, active: cat.id, app: 'rank', lang, jsonld, md: lang === 'ko' ? `${path}.md` : undefined, data: { rank: { slug: r.slug, cat: r.cat, kind: r.kind, title }, items: b.rows.map((x) => ({ s: x.item.slug, n: x.item.name })) } });
+  return sitePage({ path, title: lang === 'ko' ? `${title} TOP ${Math.min(10, b.rows.length)} — ${Number(b.day.slice(5, 7))}월 ${Number(b.day.slice(8))}일 ${EDITIONS[b.edition] || ''} 기준` : `${title} — ${edl}`,
+    keywords: lang === 'ko' ? [title, `${cat.name} 순위`, `요즘 ${cat.short}`, `${new Date(b.at).getUTCFullYear()} ${cat.short} 유행`, ...b.rows.slice(0, 6).map((x) => x.item.name)].join(', ') : undefined, desc, body, active: cat.id, app: 'rank', lang, jsonld, md: lang === 'ko' ? `${path}.md` : undefined, data: { rank: { slug: r.slug, cat: r.cat, kind: r.kind, title }, items: b.rows.map((x) => ({ s: x.item.slug, n: x.item.name })) } });
 }
 
 // ── 항목
@@ -273,24 +377,28 @@ export async function itemPage(env, it, lang = 'ko') {
   const same = [...d.items.values()].filter((x) => x.status === 'live' && x.cat === it.cat && x.slug !== it.slug).slice(0, 8);
   const items = [[pre(lang) || '/', s.home], [`${pre(lang)}/rank/${cat.id}`, catName(cat, lang)], [path, name]];
   const mallN = lang === 'ko' && env.DB ? (await mallList(env)).filter((m) => m.item === it.slug).length : 0;
-  const faq = lang === 'ko' ? [{ q: `${it.name}${/[가-힣]$/.test(it.name) && (it.name.charCodeAt(it.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 뭐예요?`, a: [it.line, ...(it.body || []).slice(0, 1)].join(' ') }] : [];
+  const sinceQ = it.since && lang === 'ko' ? [{ q: `${it.name}은(는) 언제부터 유행했나요?`, a: `요즘랭킹 기준 ${it.since.slice(0, 4)}년 ${Number(it.since.slice(5))}월부터 화제가 됐어요.${pos[0] ? ` 지금은 ${pos[0].r.title} ${pos[0].row.r}위(${edLabel(pos[0].b)})예요.` : ''}` }] : [];
+  const faq0 = lang === 'ko' ? [{ q: `${it.name}${/[가-힣]$/.test(it.name) && (it.name.charCodeAt(it.name.length - 1) - 0xac00) % 28 ? '이' : '가'} 뭐예요?`, a: [it.line, ...(it.body || []).slice(0, 1)].join(' ') }] : [];
+  const faq = [...faq0, ...sinceQ];
   const posHtml = pos.length ? `<ul class="pos-list">${pos.map(({ r, row, b }) => `<li><a href="${rankPath(r, lang)}"><span class="rk-num n${row.r}">${row.r}</span><span><b>${esc(rTitle(r, lang))}</b><small>${esc(edLabel(b, lang))}${row.sc != null ? ` · ${s.score} ${row.sc.toFixed(1)}` : ''}</small></span>${stBadge(row, lang)}</a></li>`).join('')}</ul>` : '';
   const body = `<div class="wrap mid">${crumbs(items)}
 <article class="item-doc">
 <header class="page-h"><a class="cat-chip c-${cat.id}" href="${pre(lang)}/rank/${cat.id}">${cat.emoji} ${esc(catName(cat, lang))}</a>
 <h1>${esc(name)}</h1>${lang !== 'ko' && name !== it.name ? `<p class="muted">${esc(it.name)}</p>` : ''}
 <p class="lead">${esc(iLine(it, lang))}</p>
-<div class="chips">${it.tags.map((t) => `<span class="chip">#${esc(t)}</span>`).join('')}${it.since ? `<span class="chip ghost">${lang === 'ko' ? `화제 시작 ${it.since.replace('-', '년 ')}월` : it.since}</span>` : ''}</div>
+<div class="chips">${it.tags.map((t) => (lang === 'ko' ? `<a class="chip" href="${tagPath(t)}">#${esc(t)}</a>` : `<span class="chip">#${esc(t)}</span>`)).join('')}${it.since ? `<span class="chip ghost">${lang === 'ko' ? `화제 시작 ${it.since.replace('-', '년 ')}월` : it.since}</span>` : ''}</div>
 ${lang === 'ko' ? `<div class="item-acts"><button class="btn" type="button" data-save="${esc(it.slug)}">${icon('bookmark')} <span>저장</span></button><button class="btn" type="button" data-share="${esc(it.name)}">${icon('share')} 공유</button>${mallN ? `<a class="btn" href="/mall#item-${it.slug}">${icon('bag')} 랭킹몰에서 보기</a>` : ''}<a class="btn ghost" href="/submit?kind=fix&item=${it.slug}">${icon('pen')} 정정 요청</a></div>` : ''}
 </header>
 ${posHtml ? `<section class="sec"><h2>${lang === 'ko' ? '지금 순위' : s.rank}</h2>${posHtml}${spark ? `<figure class="spark"><figcaption>${esc(rTitle(pos[0].r, 'ko'))} 최근 ${series.length}판 순위</figcaption>${spark}</figure>` : ''}</section>` : ''}
 ${lang === 'ko' ? `<section class="sec item-body"><h2>무엇이고, 왜 뜨나</h2>${it.body.map((p) => `<p>${esc(p)}</p>`).join('')}${it.src ? `<p class="muted small">참고: ${esc(it.src)}</p>` : ''}<p class="muted small">공개된 기사·자료를 바탕으로 편집부가 정리했어요. 가격·기간·판매처는 바뀔 수 있으니 공식 안내를 함께 확인해 주세요.</p></section>
 <section class="sec notes" id="notes" data-notes="${esc(it.slug)}"><h2>${icon('chat')} 한줄평</h2><form class="note-form" data-note-form><input class="in" name="body" maxlength="80" placeholder="먹어 봤다면, 가 봤다면 한 줄로 남겨 주세요 (80자)" autocomplete="off"><button class="btn red sm" type="submit">남기기</button></form><ul class="note-list"><li class="muted">불러오는 중이에요…</li></ul></section>` : `<section class="sec"><p class="muted">${{ en: 'Full description is available in Korean.', zh: '完整介绍目前只有韩语版。', ja: '詳しい説明は韓国語版をご覧ください。' }[lang]} <a href="${itemPath(it.slug)}">한국어</a></p></section>`}
 ${faqHtml(faq, lang)}
+${lang === 'ko' ? artCards(relArticles(pos.map((p) => p.r.slug), it.slug)) : ''}
+${lang === 'ko' ? await tagChips(env, it.tags) : ''}
 ${same.length ? `<section class="sec"><h2>${lang === 'ko' ? `${cat.name} 다른 항목` : s.related}</h2><div class="chips">${same.map((x) => `<a class="chip" href="${itemPath(x.slug, lang)}">${esc(iName(x, lang))}</a>`).join('')}</div></section>` : ''}
 </article></div>`;
   const jsonld = [crumbLd(items), { '@context': 'https://schema.org', '@type': 'Thing', name, alternateName: lang !== 'ko' ? it.name : undefined, description: iLine(it, lang), url: `${BASE}${path}` }, faqLd(faq)];
-  return sitePage({ path, title: lang === 'ko' ? `${it.name} — ${it.line}` : name, desc: lang === 'ko' ? `${it.line}. ${(it.body[0] || '').slice(0, 110)}` : iLine(it, lang), body, active: cat.id, app: 'item', lang, jsonld, md: lang === 'ko' ? `${path}.md` : undefined, data: { item: it.slug, ranks: pos.map((p) => p.r.slug) } });
+  return sitePage({ path, keywords: lang === 'ko' ? [it.name, `${it.name} 뜻`, `${it.name} 유행`, ...it.tags, cat.name].join(', ') : undefined, title: lang === 'ko' ? `${it.name} — ${it.line}` : name, desc: lang === 'ko' ? `${it.line}. ${(it.body[0] || '').slice(0, 110)}` : iLine(it, lang), body, active: cat.id, app: 'item', lang, jsonld, md: lang === 'ko' ? `${path}.md` : undefined, data: { item: it.slug, ranks: pos.map((p) => p.r.slug) } });
 }
 function sparkSvg(series, n) {
   const w = 280;
@@ -484,6 +592,10 @@ export async function llmsTxt(env, full = false) {
 ## 지금 순위
 ${parts.join('\n')}
 
+## 읽을거리(정리 글)
+${ARTICLES.map((a) => `- [${a.title}](${BASE}/read/${a.slug}): ${a.desc}`).join('\n')}
+- [유행어 사전](${BASE}/words) · [오늘의 요즘(분야별 1위)](${BASE}/today) · [2026 유행 연대기](${BASE}/timeline)
+
 ## 데이터와 API
 - [공개 API 목록](${BASE}/api/v1/rankings): 키 없이 읽기, JSON
 - [OpenAPI 명세](${BASE}/openapi.json)
@@ -531,6 +643,8 @@ export async function sitemapXml(env, staticPages, built) {
   add('/mall', today, '0.5');
   for (const c of CATS) add(`/rank/${c.id}`, today, '0.8');
   for (const r of live) add(rankPath(r), today, '0.9');
+  add('/today', today, '0.9');
+  for (const t of (await tagIndex(env)).keys()) add(tagPath(t), today, '0.6');
   const inRank = new Set(live.flatMap((r) => r.items));
   for (const it of d.items.values()) if (it.status === 'live' && inRank.has(it.slug)) add(itemPath(it.slug), new Date(it.updated || Date.now()).toISOString().slice(0, 10), '0.6');
   for (const l of FOREIGN) {

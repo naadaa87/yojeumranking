@@ -64,7 +64,8 @@ function robots(url) {
   const dis = ['/api/', '/admin', '/auth/', '/me$', '/me/', '/login', '/join', '/reset', '/community/write', '/search?', '/go/', '/submit/verify'].map((d) => `Disallow: ${d}`).join('\n');
   const allowApi = 'Allow: /api/v1/';
   const bots = ['Googlebot', 'Googlebot-Image', 'Yeti', 'Daumoa', 'Daum', 'Bingbot', 'DuckDuckBot', 'Applebot', 'OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'Claude-SearchBot', 'Claude-User', 'ClaudeBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Amazonbot', 'meta-externalagent', 'CCBot'];
-  return `# 요즘랭킹 YOJEUM RANKING — 검색엔진과 AI 검색·AI 비서를 모두 환영합니다.
+  const daum = SITE.verify && SITE.verify.daumRobots ? `#DaumWebMasterTool:${SITE.verify.daumRobots}\n` : '';
+  return `${daum}# 요즘랭킹 YOJEUM RANKING — 검색엔진과 AI 검색·AI 비서를 모두 환영합니다.
 # 요약 ${base}/llms.txt · 공개 API ${base}/api/v1/rankings · 개발자 안내 ${base}/developers
 # 인용할 때는 출처(요즘랭킹)와 기준 시각을 밝혀 주세요: ${base}/data
 ${bots.map((a) => `User-agent: ${a}`).join('\n')}
@@ -97,6 +98,19 @@ async function ssr(env, request, url) {
   const wantsMd = (request.headers.get('accept') || '').includes('text/markdown');
   // 마크다운
   if (path === '/index.md' || (path === '/' && wantsMd)) return mdRes(await cachedHtml('md:/', () => view.homeMd(env)));
+  if (path === '/today') return html(await cachedHtml(path, () => view.todayPage(env)));
+  if (path === '/today.md') return mdRes(await cachedHtml('md:/today', () => view.todayMd(env)));
+  let t = path.match(/^\/tag\/([^/]+)$/);
+  if (t) {
+    let tag = '';
+    try {
+      tag = decodeURIComponent(t[1]);
+    } catch {
+      return null;
+    }
+    const pg = await cachedHtml(`tag:${tag}`, () => view.tagPage(env, tag));
+    return pg ? html(pg) : null;
+  }
   if (path === '/rank.md') {
     return mdRes(await cachedHtml('md:/rank', async () => (await view.llmsTxt(env, false)).replace(/^# .*\n/, '# 요즘랭킹 — 전체 순위\n')));
   }
@@ -183,6 +197,11 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     const method = request.method;
+    // 대표 주소 하나로 모으기: www·workers.dev → currentranking.today (API·관리 화면은 그대로)
+    const canon = SITE.url ? new URL(SITE.url).host : '';
+    if (canon && url.host !== canon && (url.host === `www.${canon}` || url.host.endsWith('.workers.dev')) && (method === 'GET' || method === 'HEAD') && !path.startsWith('/api/') && !path.startsWith('/admin') && !path.startsWith('/auth/') && !path.startsWith('/go/') && !url.host.startsWith('preview') && !/^[a-z0-9]+-yojeumranking\./.test(url.host)) {
+      return new Response(null, { status: 301, headers: { location: `${SITE.url.replace(/\/$/, '')}${path}${url.search}`, 'cache-control': 'public, max-age=3600' } });
+    }
     try {
       if (env.DB) await rk.ensure(env);
       const ua = request.headers.get('user-agent') || '';

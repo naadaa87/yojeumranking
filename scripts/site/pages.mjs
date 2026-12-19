@@ -4,6 +4,7 @@ import { SITE } from '../../site.config.mjs';
 import { CATS, RANKINGS, ITEMS } from '../../content/rankings.mjs';
 import { FAMILY } from '../../content/family.mjs';
 import { BADGES } from '../../content/levels.mjs';
+import { ARTICLES, WORDS } from '../../content/articles.mjs';
 import { memberPages, memberIndexable } from './pages-member.mjs';
 import { crumbs, crumbLd, faqLd, faqHtml, answer } from './parts.mjs';
 
@@ -62,6 +63,54 @@ function timelinePage() {
   const body = `<header class="page-h"><h1>2026 유행 연대기</h1><p class="lead">한 해 동안 무엇이 언제 떴는지 달마다 정리했어요. 순위 항목의 ‘화제 시작’ 시점 기준이에요.</p></header>${answer(faq[0].a)}
 <ol class="tl">${months.map((m) => `<li><h2>${label(m)}</h2><ul>${pick.filter((i) => i.since === m).map((i) => `<li><span class="cat-chip c-${i.c}">${catName[i.c]}</span><a href="/item/${i.s}"><b>${esc(i.n)}</b></a><small>${esc(i.l)}</small></li>`).join('')}</ul></li>`).join('')}</ol>${faqHtml(faq)}`;
   return doc('/timeline', '2026 유행 연대기 — 두쫀쿠부터 머랭롤까지', '2026년 디저트·밈·편의점·카페 유행을 달마다 정리했어요. 두쫀쿠, 버터떡, 우베, 양즈깐루, 피자설기, 과일 찹쌀떡, 머랭롤까지.', body, { app: 'timeline', jsonld: [faqLd(faq), { '@context': 'https://schema.org', '@type': 'Article', headline: '2026 유행 연대기', datePublished: '2026-12-17', author: { '@type': 'Organization', name: '요즘랭킹 편집부' } }] });
+}
+
+// ── 읽을거리(정리 글)와 유행어 사전
+const itemBy = Object.fromEntries(ITEMS.map((i) => [i.s, i]));
+const rankBy = Object.fromEntries(RANKINGS.map((r) => [r.slug, r]));
+const catBy = Object.fromEntries(CATS.map((c) => [c.id, c]));
+const dateKo = (d) => `${d.slice(0, 4)}년 ${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
+function readPages() {
+  const list = [['/', '홈'], ['/read', '읽을거리']];
+  const index = { path: '/read', html: sitePage({ path: '/read', title: '읽을거리 — 요즘 유행 정리 글', desc: '2026 디저트 유행, 머랭롤 뜻, 12월 성수 팝업, 서울 크리스마스 명소, 12월 전시, 편의점 신상, 겨울 카페 메뉴, 2026 유행어, 2027 트렌드까지 순위와 함께 읽는 정리 글.', active: '', app: 'read', jsonld: [crumbLd(list), { '@context': 'https://schema.org', '@type': 'CollectionPage', name: '요즘랭킹 읽을거리', url: `${BASE}/read`, hasPart: ARTICLES.map((a) => ({ '@type': 'Article', headline: a.title, url: `${BASE}/read/${a.slug}` })) }],
+    body: `<div class="wrap">${crumbs(list)}<header class="page-h"><h1>읽을거리</h1><p class="lead">순위만으로는 아쉬울 때. 요즘 뜨는 것들이 무엇이고 왜 떴는지, 편집부가 공개 자료를 바탕으로 정리했어요.</p></header>
+<div class="art-grid">${ARTICLES.map((a) => `<a class="art-card" href="/read/${a.slug}"><span class="cat-chip c-${a.cat}">${catBy[a.cat].emoji} ${esc(catBy[a.cat].short)}</span><b>${esc(a.title)}</b><span>${esc(a.desc)}</span><small>${dateKo(a.date)}</small></a>`).join('')}</div></div>` }) };
+  const one = ARTICLES.map((a) => {
+    const path = `/read/${a.slug}`;
+    const items = [...list, [path, a.title.split(' — ')[0]]];
+    const card = (s) => {
+      const it = itemBy[s];
+      return it ? `<a class="it-card" href="/item/${it.s}"><b>${esc(it.n)}</b><span>${esc(it.l)}</span></a>` : '';
+    };
+    const toc = a.sections.map((x, i) => `<li><a href="#s${i + 1}">${esc(x.h)}</a></li>`).join('');
+    const others = ARTICLES.filter((x) => x.slug !== a.slug && (x.cat === a.cat || x.ranks.some((r) => a.ranks.includes(r)))).concat(ARTICLES.filter((x) => x.slug !== a.slug)).filter((x, i, arr) => arr.indexOf(x) === i).slice(0, 4);
+    const body = `<div class="wrap mid">${crumbs(items)}<article class="doc read-doc">
+<header class="page-h"><span class="cat-chip c-${a.cat}">${catBy[a.cat].emoji} ${esc(catBy[a.cat].name)}</span><h1>${esc(a.title)}</h1><p class="byline">요즘랭킹 편집부 · <time datetime="${a.date}">${dateKo(a.date)}</time></p><p class="lead">${esc(a.lead)}</p></header>
+${answer(a.sections[0].p[0])}
+<nav class="toc" aria-label="목차"><b>목차</b><ol>${toc}</ol></nav>
+${a.sections.map((x, i) => `<section id="s${i + 1}"><h2>${esc(x.h)}</h2>${x.p.map((t) => `<p>${esc(t)}</p>`).join('')}${x.items ? `<div class="it-row">${x.items.map(card).join('')}</div>` : ''}</section>`).join('')}
+<section class="sec"><h2>${icon('score')} 함께 보는 순위</h2><div class="chips">${a.ranks.filter((r) => rankBy[r]).map((r) => `<a class="chip" href="/rank/${rankBy[r].cat}/${r}">${esc(rankBy[r].title)}</a>`).join('')}</div></section>
+${faqHtml(a.faq)}
+<p class="muted small">이 글은 공개된 기사·자료를 바탕으로 요즘랭킹 편집부가 정리했어요. 가격·기간·판매처는 바뀔 수 있으니 공식 안내를 함께 확인해 주세요. 틀린 내용은 <a href="/submit?kind=fix">정정 요청</a>으로 알려 주세요.</p>
+<section class="sec"><h2>다른 읽을거리</h2><div class="art-grid">${others.map((x) => `<a class="art-card" href="/read/${x.slug}"><b>${esc(x.title)}</b><span>${esc(x.desc)}</span></a>`).join('')}</div></section>
+</article></div>`;
+    const jsonld = [crumbLd(items), { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.desc, datePublished: a.date, dateModified: a.date, inLanguage: 'ko', keywords: a.keywords.join(', '), image: `${BASE}/img/og.png`, mainEntityOfPage: `${BASE}${path}`, author: { '@type': 'Organization', name: '요즘랭킹 편집부', url: `${BASE}/about` }, publisher: { '@type': 'Organization', name: '요즘랭킹', logo: { '@type': 'ImageObject', url: `${BASE}/img/icon-512.png` } }, about: a.sections.flatMap((x) => x.items || []).filter((s) => itemBy[s]).slice(0, 10).map((s) => ({ '@type': 'Thing', name: itemBy[s].n, url: `${BASE}/item/${s}` })) }, faqLd(a.faq)];
+    return { path, html: sitePage({ path, title: a.title, desc: a.desc, body, active: '', app: 'read', jsonld, keywords: a.keywords.join(', '), ogType: 'article', extra: `<meta property="article:published_time" content="${a.date}T09:00:00+09:00"><meta property="article:section" content="${esc(catBy[a.cat].name)}">${a.keywords.map((k) => `<meta property="article:tag" content="${esc(k)}">`).join('')}` }) };
+  });
+  return [index, ...one];
+}
+function wordsPage() {
+  const terms = [
+    ...ITEMS.filter((i) => i.c === 'trend').map((i) => ({ w: i.n, d: `${i.l}. ${(i.d || [])[0] || ''}`, href: `/item/${i.s}`, id: i.s })),
+    ...WORDS.map((x, k) => ({ w: x.w, d: x.d, id: `w${k + 1}` })),
+  ].sort((a, b) => a.w.localeCompare(b.w, 'ko'));
+  const items = [['/', '홈'], ['/words', '유행어 사전']];
+  const body = `<header class="page-h"><h1>유행어 사전</h1><p class="lead">요즘 SNS와 단톡방에서 쓰이는 밈·유행어·트렌드 키워드 ${terms.length}개의 뜻을 가나다순으로 정리했어요.</p></header>
+${answer('딸깍(쉽게 해내는 것), 갓생(부지런한 하루), 텍스트힙(독서·기록이 멋), 럭키맥싱(운을 끌어모으는 행동), 저장인류(먼저 저장하고 나중에 고르는 소비)처럼 요즘 말의 뜻을 한곳에서 찾을 수 있어요.')}
+<nav class="chips" aria-label="바로 가기">${terms.map((t) => `<a class="chip" href="#${t.id}">${esc(t.w)}</a>`).join('')}</nav>
+<dl class="words">${terms.map((t) => `<div id="${t.id}"><dt>${esc(t.w)}</dt><dd>${esc(t.d)}${t.href ? ` <a href="${t.href}">순위·자세히 →</a>` : ''}</dd></div>`).join('')}</dl>
+<p class="muted small">모르는 말이 있으면 <a href="/submit?kind=trend&cat=trend">제보</a>해 주세요. 뜻을 알았다면 <a href="/play/quiz">유행어 퀴즈</a>로 확인해 보세요.</p>`;
+  return doc('/words', '유행어 사전 — 요즘 밈·신조어 뜻 모음', `딸깍, 갓생, 텍스트힙, 럭키맥싱, 저장인류, 오픈런, 붕세권 등 요즘 유행어·밈·트렌드 키워드 ${terms.length}개의 뜻을 정리했어요.`, body, { app: 'words', jsonld: [{ '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: '요즘랭킹 유행어 사전', url: `${BASE}/words`, hasDefinedTerm: terms.map((t) => ({ '@type': 'DefinedTerm', name: t.w, description: t.d, url: `${BASE}/words#${t.id}` })) }] });
 }
 
 // ── 안내 문서
@@ -162,10 +211,10 @@ function misc() {
 }
 
 export function allPages() {
-  return [...playPages(), ...submitPages(), timelinePage(), ...infoPages(), searchPage(), ...memberPages(), ...misc()];
+  return [...playPages(), ...submitPages(), timelinePage(), ...readPages(), wordsPage(), ...infoPages(), searchPage(), ...memberPages(), ...misc()];
 }
 // 사이트맵에 넣을 정적 페이지(서버가 그리는 홈·순위·항목은 Worker가 따로 넣음)
 export function indexable() {
-  return ['/play', ...PLAYS.map((p) => `/play/${p[0]}`), '/submit', '/submit/board', '/timeline', '/about', '/method', '/data', '/developers', '/ads', '/family', '/terms', '/privacy', ...memberIndexable()];
+  return ['/play', ...PLAYS.map((p) => `/play/${p[0]}`), '/submit', '/submit/board', '/timeline', '/read', ...ARTICLES.map((a) => `/read/${a.slug}`), '/words', '/about', '/method', '/data', '/developers', '/ads', '/family', '/terms', '/privacy', ...memberIndexable()];
 }
 export { BADGES };

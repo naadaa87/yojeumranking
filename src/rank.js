@@ -296,6 +296,17 @@ export async function runEdition(env, kind, now = Date.now()) {
     const judged = await judgePredictions(env, kstDay(now));
     if (judged) notes.push(`예측 채점 ${judged}건`);
   }
+  // 판이 바뀌면 검색엔진(IndexNow: 빙·네이버·얀덱스 등)에 바뀐 주소를 알린다 — 하루 한 번(아침판)
+  if (kind === 'am' && SITE.indexNowKey && SITE.url) {
+    try {
+      const base = SITE.url.replace(/\/$/, '');
+      const urls = [`${base}/`, `${base}/today`, `${base}/rank`, ...live.map((r) => `${base}/rank/${r.cat}/${r.slug}`)];
+      const res = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify({ host: new URL(base).host, key: SITE.indexNowKey, keyLocation: `${base}/${SITE.indexNowKey}.txt`, urlList: urls }) });
+      notes.push(`IndexNow ${res.status}`);
+    } catch (e) {
+      notes.push('IndexNow 실패');
+    }
+  }
   await run(env, 'INSERT INTO rk_jobs (at, kind, ok, note) VALUES (?1, ?2, 1, ?3)', now, kind, `${EDITIONS[ed.edition] || ed.edition} ${done}개 순위 갱신${searched ? ` · 검색 관심 ${searched}건` : env.NAVER_CLIENT_ID ? '' : ' · 검색 관심은 편집부 기준값'}${notes.length ? ` · ${notes.join(' / ')}` : ''}`);
   return { edition: ed.edition, day: ed.day, rankings: done, searched, notes };
 }
