@@ -398,6 +398,73 @@ export async function initMeExtra() {
   chips.forEach((c) => names[c.dataset.iname] && (c.textContent = names[c.dataset.iname]));
 }
 
+
+// ── 한눈에 랭킹: 주제 거르기, 아는 것 체크, 공유
+function initListsIndex() {
+  const btns = $$('.ls-filter [data-f]');
+  btns.forEach((b) => {
+    b.onclick = () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $$('.ls-grid .ls-card').forEach((c) => { c.hidden = !!b.dataset.f && c.dataset.cat !== b.dataset.f; });
+    };
+  });
+}
+function initListPage() {
+  const doc = $('.ls-doc');
+  if (!doc) return;
+  const slug = doc.dataset.slug;
+  const n = Number(doc.dataset.n);
+  const key = `ls:${slug}`;
+  const tally = $('[data-tally]');
+  let on = new Set(store.get(key, []));
+  const cells = $$('.lc-b', doc);
+  const paint = () => {
+    cells.forEach((b, i) => b.setAttribute('aria-pressed', String(on.has(i))));
+    if (on.size) tally.innerHTML = `${n}개 중 <em>${on.size}개</em> 알고 있어요`;
+    else tally.textContent = doc.dataset.check;
+  };
+  cells.forEach((b, i) => {
+    b.onclick = () => {
+      if (on.has(i)) on.delete(i);
+      else on.add(i);
+      store.set(key, [...on]);
+      paint();
+    };
+  });
+  paint();
+  const url = location.origin + location.pathname;
+  const text = () => (on.size ? `${doc.dataset.title} — 나는 ${n}개 중 ${on.size}개 알았어요. 너는?` : `${doc.dataset.title} — 몇 개나 알아요?`);
+  const log = (how) => {
+    api('/api/ev', { method: 'POST', body: { k: `list_${how}` } }).catch(() => {});
+    api('/api/ev', { method: 'POST', body: { k: `ls:${slug}` } }).catch(() => {});
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(`${text()} ${url}`);
+      toast('링크를 복사했어요. 단톡방에 붙여 넣어 보세요.');
+    } catch {
+      sheet(`<h2>링크 복사</h2><input class="in" value="${esc(url)}" readonly onclick="this.select()"><button class="btn big" data-x style="margin-top:10px">닫기</button>`).el.querySelector('[data-x]').onclick = (e) => e.target.closest('.sheet-bg').remove();
+    }
+  };
+  const sb = $('[data-ls-share]');
+  if (sb) sb.onclick = async () => {
+    log('native');
+    if (navigator.share) {
+      try { await navigator.share({ title: doc.dataset.title, text: text(), url }); } catch {}
+      return;
+    }
+    copy();
+  };
+  const cb = $('[data-ls-copy]');
+  if (cb) cb.onclick = () => { log('copy'); copy(); };
+  const xb = $('[data-ls-x]');
+  if (xb) xb.onclick = () => { log('x'); xb.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text())}&url=${encodeURIComponent(url)}`; };
+  const fb = $('[data-ls-fb]');
+  if (fb) fb.onclick = () => log('fb');
+  const ib = $('[data-ls-img]');
+  if (ib) ib.onclick = () => log('img');
+}
+
 export function initSitePage(app) {
   initShare();
   initAds();
@@ -415,5 +482,7 @@ export function initSitePage(app) {
   if (app === 'subboard') initSubBoard();
   if (app === 'verify') initVerify();
   if (app === 'search') initSearch();
+  if (app === 'lists') initListsIndex();
+  if (app === 'list') initListPage();
   if (app === 'me') setTimeout(initMeExtra, 600);
 }

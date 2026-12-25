@@ -6,6 +6,7 @@ import { FAMILY } from '../../content/family.mjs';
 import { BADGES } from '../../content/levels.mjs';
 import { ARTICLES, WORDS } from '../../content/articles.mjs';
 import { memberPages, memberIndexable } from './pages-member.mjs';
+import { listPages, listIndexable } from './pages-lists.mjs';
 import { crumbs, crumbLd, faqLd, faqHtml, answer } from './parts.mjs';
 
 const O = SITE.operator;
@@ -211,10 +212,10 @@ function misc() {
 }
 
 export function allPages() {
-  return [...playPages(), ...submitPages(), timelinePage(), ...readPages(), wordsPage(), ...infoPages(), searchPage(), ...memberPages(), ...misc()];
+  return [...playPages(), ...submitPages(), timelinePage(), ...readPages(), ...listPages(), wordsPage(), ...infoPages(), searchPage(), ...memberPages(), ...misc()];
 }
 // 사이트맵에 넣을 정적 페이지(서버가 그리는 홈·순위·항목은 Worker가 따로 넣음)
 export function indexable() {
-  return ['/play', ...PLAYS.map((p) => `/play/${p[0]}`), '/submit', '/submit/board', '/timeline', '/read', ...ARTICLES.map((a) => `/read/${a.slug}`), '/words', '/about', '/method', '/data', '/developers', '/ads', '/family', '/terms', '/privacy', ...memberIndexable()];
+  return ['/play', ...PLAYS.map((p) => `/play/${p[0]}`), '/submit', '/submit/board', '/timeline', '/read', ...ARTICLES.map((a) => `/read/${a.slug}`), ...listIndexable(), '/words', '/about', '/method', '/data', '/developers', '/ads', '/family', '/terms', '/privacy', ...memberIndexable()];
 }
 export { BADGES };

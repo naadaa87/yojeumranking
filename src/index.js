@@ -8,6 +8,8 @@ import { onPlay } from './members/points.js';
 import * as rk from './rank.js';
 import * as ops from './ops.js';
 import * as view from './render.js';
+import { listMd } from '../scripts/site/pages-lists.mjs';
+import { LISTS } from '../content/lists.mjs';
 
 function sameKey(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || !a || a.length !== b.length) return false;
@@ -110,6 +112,11 @@ async function ssr(env, request, url) {
     }
     const pg = await cachedHtml(`tag:${tag}`, () => view.tagPage(env, tag));
     return pg ? html(pg) : null;
+  }
+  const lm = path.match(/^\/lists\/([a-z0-9-]+)\.md$/);
+  if (lm) {
+    const l = LISTS.find((x) => x.slug === lm[1]);
+    return l ? mdRes(listMd(l)) : null;
   }
   if (path === '/rank.md') {
     return mdRes(await cachedHtml('md:/rank', async () => (await view.llmsTxt(env, false)).replace(/^# .*\n/, '# 요즘랭킹 — 전체 순위\n')));
@@ -271,7 +278,7 @@ export default {
         }
         if (path === '/api/ev' && method === 'POST') {
           const b = await body(request);
-          if (/^(search|share_open|play_[a-z]+|lang_[a-z]+)$/.test(String(b.k || ''))) ctx.waitUntil(rk.event(env, b.k));
+          if (/^(search|share_open|play_[a-z]+|lang_[a-z]+|list_(share|native|copy|x|fb|img)|ls:[a-z0-9-]{3,40})$/.test(String(b.k || ''))) ctx.waitUntil(rk.event(env, b.k));
           return new Response(null, { status: 204 });
         }
         if (path === '/api/items') return json(await lightRankings(env), 200, { 'cache-control': 'public, max-age=60' });
