@@ -8,7 +8,10 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "lists": "node scripts/lists/check.mjs",
+    "lists:cards": "python3 scripts/lists/cards.py",
+    "lists:ping": "node scripts/lists/ping.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

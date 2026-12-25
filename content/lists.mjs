@@ -2,15 +2,7 @@
 // 원칙: 확인된 사실만, 기준(연도·출처)을 함께 적기. 실존 인물을 깎아내리거나 사건·사고·정치를 소재로 하지 않기.
 // cols: 카드 그리드 칸 수, check: '몇 개 알았나' 체크 문구, items: [표시명, 값, 짧은 설명, 이모지]
 
-export const LIST_CATS = [
-  { id: 'life', name: '생활 상식', emoji: '🏠' },
-  { id: 'food', name: '먹거리', emoji: '🍜' },
-  { id: 'culture', name: '문화·추억', emoji: '🎬' },
-  { id: 'world', name: '세계·과학', emoji: '🌍' },
-  { id: 'nature', name: '동물·자연', emoji: '🐾' },
-];
-
-export const LISTS = [
+export const BASE_LISTS = [
   {
     slug: 'korean-surnames-top10', cat: 'life', cols: 5,
     hook: '내 성씨는 몇 위일까?', title: '대한민국 성씨', accent: '인구 순위 TOP 10',
@@ -172,7 +164,7 @@ export const LISTS = [
   {
     slug: 'solar-system-planets', cat: 'world', cols: 4,
     hook: '지구는 몇 번째로 클까?', title: '태양계 행성', accent: '크기 순위',
-    sub: '적도 지름 기준',
+    sub: '평균 지름 기준',
     items: [['목성', '139,820km', '지구의 약 11배', '🟠'], ['토성', '116,460km', '고리가 있는 행성', '🪐'], ['천왕성', '50,724km', '옆으로 누워 돌아요', '🔵'], ['해왕성', '49,244km', '', '🔷'], ['지구', '12,742km', '', '🌍'], ['금성', '12,104km', '지구와 크기가 비슷해요', '🟡'], ['화성', '6,779km', '', '🔴'], ['수성', '4,879km', '가장 작은 행성', '⚪']],
     foot: '목성 안에는 지구가 1,300개 넘게 들어가요. 명왕성은 2006년부터 행성이 아닌 왜소행성으로 분류돼요.',
     source: 'NASA 행성 기본 자료',

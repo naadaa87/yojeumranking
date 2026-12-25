@@ -405,7 +405,7 @@ function initListsIndex() {
   btns.forEach((b) => {
     b.onclick = () => {
       btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      $$('.ls-grid .ls-card').forEach((c) => { c.hidden = !!b.dataset.f && c.dataset.cat !== b.dataset.f; });
+      $$('[data-list] .ls-card').forEach((c) => { c.hidden = !!b.dataset.f && c.dataset.cat !== b.dataset.f; });
     };
   });
 }

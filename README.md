@@ -44,6 +44,10 @@
 | `RESEND_API_KEY`, `MAIL_FROM` | 제보 확인·비밀번호 재설정 메일 |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | 제보 양식 자동 입력 방지(선택) |
 
+## 한눈에 랭킹(/lists)
+
+매일 오전 10시·오후 5시에 새 판을 올립니다. 글은 `content/editions/날짜-am|pm.json`, 방법은 `docs/한눈에랭킹-발행-가이드.md`, 도구는 `scripts/lists/`(cards.py 카드 이미지, check.mjs 검사, ping.mjs 배포 확인·IndexNow).
+
 ## 자주 고치는 곳
 
 - 첫 순위 자료: `content/rankings.mjs` · 패밀리 서비스: `content/family.mjs`

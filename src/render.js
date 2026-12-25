@@ -4,7 +4,7 @@ import { sitePage, esc, icon, BASE } from '../scripts/site/layout.mjs';
 import { LANGS, FOREIGN, altOf } from '../content/i18n-core.mjs';
 import { ATTRIBUTION } from '../content/rankings.mjs';
 import { ARTICLES } from '../content/articles.mjs';
-import { LISTS } from '../content/lists.mjs';
+import { RECENT_LISTS, LIST_COUNT, LIST_DATES } from './generated/lists.js';
 import { data, board, CATS, catById, EDITIONS, EDITION_EN, family, roundHistory, liveRankings } from './rank.js';
 import { mallList } from './ops.js';
 import { kstDay, kstHour, getSettings } from './members/db.js';
@@ -164,7 +164,7 @@ ${st.note ? `<p class="ed-note">${icon('pen')} <b>편집부 한 줄</b> ${esc(st
 <div class="play-row">
 ${[['/play/predict', 'crown', '다음 주 1위 맞히기', '맞히면 선구안 +50점'], ['/play/worldcup', 'score', '유행 월드컵', '둘 중 하나, 끝까지 고르기'], ['/play/test', 'sliders', '유행 민감도 테스트', '나는 선발대일까 스테디일까'], ['/play/myrank', 'order', '내 순위 만들기', '내 맘대로 줄 세우고 공유'], ['/play/quiz', 'chat', '유행어 퀴즈', '요즘 말, 뜻 알고 쓰나요'], ['/play/bingo', 'grid', '12월 유행 빙고', '해 본 것만 칸 채우기']].map(([h, ic, t, d]) => `<a class="play-card" href="${h}">${icon(ic)}<b>${t}</b><span>${d}</span></a>`).join('')}
 </div></section>
-<section class="wrap sec"><div class="sec-h"><h2>${icon('grid')} 한눈에 랭킹</h2><a href="/lists">전체 ${LISTS.length}편 →</a></div><p class="muted" style="margin:-4px 0 12px">저장해 두고 친구에게 보내고 싶은 순위·목록 카드. 몇 개나 알고 있었는지 체크해 보세요.</p><div class="ls-grid">${LISTS.slice(0, 8).map((l) => `<a class="ls-card" href="/lists/${l.slug}"><img src="/img/lists/${l.slug}-og.png" alt="${esc(l.title + ' ' + l.accent)} 카드" width="1200" height="630" loading="lazy"><span class="ls-t"><b>${esc(l.title + ' ' + l.accent)}</b><span>${esc(l.hook)}</span></span></a>`).join('')}</div></section>
+<section class="wrap sec"><div class="sec-h"><h2>${icon('grid')} 한눈에 랭킹</h2><a href="/lists">전체 ${LIST_COUNT}편 →</a></div><p class="muted" style="margin:-4px 0 12px">매일 오전 10시와 오후 5시, 새 테마의 순위·목록 카드가 올라와요.</p><div class="ls-grid">${RECENT_LISTS.slice(0, 8).map((l) => `<a class="ls-card" href="/lists/${l.slug}"><img src="/img/lists/${l.slug}-og.png" alt="${esc(l.name)} 카드" width="1200" height="630" loading="lazy"><span class="ls-t"><b>${esc(l.name)}</b><span>${esc(l.hook)}</span></span></a>`).join('')}</div></section>
 <section class="wrap sec"><div class="sec-h"><h2>${icon('pen')} 읽을거리</h2><a href="/read">전체 →</a></div><div class="art-grid">${ARTICLES.slice(0, 6).map((a) => `<a class="art-card" href="/read/${a.slug}"><span class="cat-chip c-${a.cat}">${catById[a.cat].emoji} ${esc(catById[a.cat].short)}</span><b>${esc(a.title)}</b><span>${esc(a.desc)}</span></a>`).join('')}</div></section>
 <section class="wrap sec"><div class="sec-h"><h2>${icon('search')} 많이 찾는 키워드</h2><a href="/words">유행어 사전 →</a></div><div class="chips">${[...(await tagIndex(env)).keys()].slice(0, 24).map((t) => `<a class="chip" href="${tagPath(t)}">#${esc(t)}</a>`).join('')}</div></section>
 ${await famStrip(env)}
@@ -598,7 +598,8 @@ ${parts.join('\n')}
 ${ARTICLES.map((a) => `- [${a.title}](${BASE}/read/${a.slug}): ${a.desc}`).join('\n')}
 
 ## 한눈에 랭킹(순위·목록 카드)
-${LISTS.map((l) => `- [${l.title} ${l.accent}](${BASE}/lists/${l.slug}) ([마크다운](${BASE}/lists/${l.slug}.md)): ${l.hook} ${l.sub}`).join('\n')}
+매일 10:00·17:00 KST에 새 순위·목록을 올립니다. 최근 ${RECENT_LISTS.length}편:
+${RECENT_LISTS.map((l) => `- [${l.name}](${BASE}/lists/${l.slug}) ([마크다운](${BASE}/lists/${l.slug}.md)): ${l.hook} ${l.sub}`).join('\n')}
 
 - [유행어 사전](${BASE}/words) · [오늘의 요즘(분야별 1위)](${BASE}/today) · [2026 유행 연대기](${BASE}/timeline)
 
@@ -629,6 +630,7 @@ export async function feedXml(env) {
     const link = `${BASE}${rankPath(r)}`;
     items.push(`<item><title>${xe(`${r.title} — ${edLabel(b)}`)}</title><link>${link}</link><guid isPermaLink="false">${r.slug}-${b.day}-${b.edition}</guid><description>${xe(`${b.rows.slice(0, 5).map((x) => `${x.r}위 ${x.item.name}`).join(', ')}. ${r.intro}`)}</description><pubDate>${new Date(b.at).toUTCString()}</pubDate></item>`);
   }
+  for (const l of RECENT_LISTS.slice(0, 30)) items.push(`<item><title>${xe(l.name)}</title><link>${BASE}/lists/${l.slug}</link><guid isPermaLink="true">${BASE}/lists/${l.slug}</guid><description>${xe(`${l.hook} ${l.top.join(', ')}. ${l.sub}`)}</description><pubDate>${new Date(l.at).toUTCString()}</pubDate></item>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>요즘랭킹 — 순위 갱신</title><link>${BASE}/</link><description>${xe(SITE.description)}</description><language>ko</language>
@@ -642,7 +644,7 @@ export async function sitemapXml(env, staticPages, built) {
   const live = d.rankings.filter((r) => r.status === 'live');
   const urls = new Map();
   const add = (p, lastmod, pr) => urls.set(p, { lastmod, pr });
-  for (const p of staticPages) add(p, built);
+  for (const p of staticPages) add(p, LIST_DATES[p] || built);
   const today = kstDay();
   add('/', today, '1.0');
   add('/rank', today, '0.9');

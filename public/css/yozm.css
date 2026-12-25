@@ -515,3 +515,30 @@ body.yz { background: #fff; color: var(--ink); }
 }
 .ls-doc .sec { margin-top: 26px; margin-bottom: 26px; }
 .ls-doc .faq { margin-top: 22px; }
+
+/* ── 한눈에 랭킹: 오늘 판 · 막대형 · 연표형 */
+.ls-now { background: linear-gradient(180deg, var(--pt-t2), #fff); border: 1px solid var(--line); border-radius: 22px; padding: clamp(16px, 3vw, 28px); margin: 6px 0 30px; }
+.ls-now .ls-hook { margin: 0; }
+.ls-now h2 { font-size: clamp(22px, 3.6vw, 32px); letter-spacing: -0.04em; margin: 12px 0 4px; }
+.ls-now > .muted { margin: 0 0 16px; }
+.ls-h2 { font-size: 22px; letter-spacing: -0.03em; margin: 0 0 12px; }
+.ls-story { font-size: 16px; line-height: 1.75; color: var(--ink-2); margin: 14px 2px; }
+.ls-src a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.lc-bars, .lc-time { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lc-b.lb, .lc-b.lt { flex-direction: row; align-items: center; text-align: left; min-height: 0; gap: 12px; padding: 12px 40px 12px 14px; }
+.lb-n { flex: none; width: 26px; font-size: 19px; font-weight: 800; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lc:nth-child(-n+3) .lb-n { color: var(--pt); }
+.lb-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.lb-t { font-size: 15.5px; line-height: 1.35; word-break: keep-all; }
+.lb-t b, .lt-m b { font-weight: 800; letter-spacing: -0.03em; }
+.lb-t small { color: var(--muted); font-size: 12.5px; margin-left: 7px; }
+.lb-b { display: block; height: 8px; border-radius: 4px; background: var(--pt-t); overflow: hidden; }
+.lb-b s { display: block; height: 100%; border-radius: 4px; background: var(--pt); text-decoration: none; }
+.lb-v { flex: none; max-width: 34%; text-align: right; font-size: 15px; font-weight: 800; color: var(--pt-d); font-variant-numeric: tabular-nums; word-break: keep-all; }
+.lc-b.lb .lc-ck, .lc-b.lt .lc-ck { top: 50%; right: 12px; margin-top: -9px; }
+.lt-w { flex: none; width: 92px; text-align: right; font-size: 15px; font-weight: 800; color: var(--pt-d); font-variant-numeric: tabular-nums; word-break: keep-all; }
+.lt-d { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--pt-t); display: grid; place-items: center; font-size: 20px; }
+.lt-m { flex: 1; min-width: 0; font-size: 15.5px; line-height: 1.4; word-break: keep-all; }
+.lt-m small { display: block; color: var(--muted); font-size: 13px; }
+@media (max-width: 480px) { .lt-w { width: 70px; font-size: 14px; } .lb-t small { display: block; margin-left: 0; } .lc-b.lb, .lc-b.lt { gap: 9px; padding-left: 10px; } }
+@media (max-width: 480px) { .lt-w { width: 78px; font-size: 13px; letter-spacing: -0.03em; } }

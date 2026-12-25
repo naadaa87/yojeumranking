@@ -12,7 +12,12 @@ const VERSION = Date.now().toString(36);
 fs.mkdirSync('src/generated', { recursive: true });
 fs.writeFileSync('src/generated/version.js', `// 빌드 때 자동으로 만들어지는 파일입니다. 고치지 마세요.\nexport const VERSION = '${VERSION}';\n`);
 
+// 한눈에 랭킹: Worker가 쓰는 가벼운 최신 목록(전체 본문은 정적 파일에만 둠)
+const { LISTS, fullTitle, isoAt } = await import('../content/lists-all.mjs');
+fs.writeFileSync('src/generated/lists.js', `// 빌드 때 자동으로 만들어지는 파일입니다. 고치지 마세요.\nexport const LIST_COUNT = ${LISTS.length};\nexport const RECENT_LISTS = ${JSON.stringify(LISTS.slice(0, 60).map((l) => ({ slug: l.slug, name: fullTitle(l), hook: l.hook, sub: l.sub, top: l.items.slice(0, 5).map((x) => x[0]), at: isoAt(l) })))};\nexport const LIST_DATES = ${JSON.stringify(Object.fromEntries(LISTS.map((l) => [`/lists/${l.slug}`, l.date])))};\n`);
+
 const { allPages, indexable } = await import('./site/pages.mjs');
+const { listMd } = await import('./site/pages-lists.mjs');
 
 // 1) 화면 스크립트
 await build({
@@ -29,6 +34,8 @@ for (const pg of allPages()) {
   fs.writeFileSync(f, pg.html.replace(/__V__/g, VERSION));
   count++;
 }
+
+for (const l of LISTS) fs.writeFileSync(path.join(PUB, 'lists', `${l.slug}.md`), listMd(l));
 
 // 3) 서버용 정적 페이지 목록(사이트맵)
 const built = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
