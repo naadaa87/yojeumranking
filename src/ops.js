@@ -413,7 +413,7 @@ function srcOf(ref, host, utm) {
   const s = SRC.find(([, re]) => re.test(h));
   return s ? s[0] : 'other';
 }
-const SITE_FAMILY_HOSTS = ['sweetboost.naadaa87.workers.dev', 'noldalife.naadaa87.workers.dev', 'honplace.com'];
+const SITE_FAMILY_HOSTS = ['sweetboost.life', 'nolda.life', 'sweetboost.naadaa87.workers.dev', 'noldalife.naadaa87.workers.dev', 'honplace.com', 'ssok.today', 'myeonmyeon.com', 'cupping.today', 'hellomingle.kr', 'partyroom.life'];
 export async function recordHit(env, request, b) {
   if (!b || !env.DB) return;
   const ua = request.headers.get('user-agent') || '';
