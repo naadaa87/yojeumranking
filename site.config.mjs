@@ -16,7 +16,7 @@ export const SITE = {
     address: '서울특별시 강남구 영동대로 602, 6층 제트71(삼성동)',
   },
   // 검색 엔진 소유 확인 값(각 사이트에서 받은 content 값만 넣기)
-  verify: { google: '', naver: '', bing: '', daum: '' },
+  verify: { google: '0gfZOce1u2Xfx_KLFuDiLNapl3N_CA4vZnpGVF-vzqs', naver: '', bing: 'BB1935EA7E3DF89AE563A8741F8649C0', daum: '' },
   // IndexNow(네이버·빙 등에 새 주소 알림) 확인 키 — 공개돼도 되는 값
   indexNowKey: '0e44617c0e41b4c9947475bb1e59c662',
   // 정책 시행일
